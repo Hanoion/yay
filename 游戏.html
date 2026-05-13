@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>👸 公主传说·王子之约 | 浪漫告白信</title>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #d4e6f1 0%, #b5cddf 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', 'Press Start 2P', 'Fredoka One', monospace;
+            padding: 16px;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            max-width: 460px;
+            background: #fef9ef;
+            border-radius: 56px;
+            padding: 16px 12px 20px;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .canvas-area {
+            background: #ffffff;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: inset 0 0 0 2px #fff4e4, 0 10px 20px rgba(0,0,0,0.1);
+            margin-bottom: 18px;
+            position: relative;
+        }
+        #castleCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #fef7e9;
+            image-rendering: crisp-edges;
+        }
+
+        .back-btn-outer {
+            position: absolute;
+            top: 26px;
+            left: 22px;
+            background: #e5a04b;
+            border: none;
+            font-size: 15px;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #784e1e;
+            cursor: pointer;
+            font-family: monospace;
+            z-index: 30;
+            color: #2c1a0a;
+        }
+        .back-btn-outer:active { transform: translateY(2px); box-shadow: 0 2px 0 #784e1e; }
+
+        .external-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            padding: 8px 12px;
+            background: #fff9f0;
+            border-radius: 60px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .dpad-section {
+            display: flex;
+            gap: 24px;
+            background: #f3efe3;
+            padding: 8px 22px;
+            border-radius: 80px;
+            box-shadow: inset 0 1px 3px #fff, 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .ctrl-btn {
+            width: 58px;
+            height: 58px;
+            background: #ffcd94;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: bold;
+            color: #4a2a12;
+            box-shadow: 0 6px 0 #b4621a;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+        .ctrl-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #b4621a; }
+        .attack-btn {
+            width: 66px;
+            height: 66px;
+            background: radial-gradient(circle at 30% 30%, #ff7840, #dc4618);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 38px;
+            box-shadow: 0 6px 0 #832d08;
+            cursor: pointer;
+            transition: 0.05s linear;
+            color: white;
+            border: 2px solid #ffcf8a;
+        }
+        .attack-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #832d08; }
+
+        .info-area {
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(4px);
+            padding: 6px 14px;
+            border-radius: 40px;
+            color: #ffefc0;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 15;
+        }
+
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .start-panel {
+            background: #fffcf3;
+            text-align: center;
+            border-radius: 48px;
+            padding: 28px 18px 32px;
+            position: relative;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.08);
+        }
+        .title {
+            font-size: 30px;
+            font-weight: 900;
+            color: #c23b22;
+            text-shadow: 3px 3px 0 #ffcd94;
+            margin-bottom: 18px;
+        }
+        .name-card {
+            background: #fff0e0;
+            border-radius: 60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 16px 5px 24px;
+            margin: 12px 0 20px;
+            box-shadow: 0 5px 0 #e0bc8c;
+        }
+        .name-card input {
+            font-size: 20px;
+            font-family: monospace;
+            background: #fffef7;
+            border: 2px solid #e7bc7e;
+            padding: 8px 14px;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: bold;
+            width: 170px;
+            outline: none;
+        }
+        .choice-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0 15px;
+            flex-wrap: wrap;
+        }
+        .mario-btn {
+            background: #f6ac31;
+            border: none;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 10px 24px;
+            border-radius: 60px;
+            box-shadow: 0 5px 0 #b4621a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .princess-corner {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            width: 70px;
+            height: 70px;
+            pointer-events: none;
+        }
+        canvas.pixel-princess-canvas {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+        .deco-text {
+            margin-top: 20px;
+            font-size: 10px;
+            background: #f8e5cb;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 30px;
+            color: #8b5a2e;
+        }
+        .restart-btn {
+            background: #f1b151;
+            border: none;
+            font-size: 16px;
+            padding: 6px 22px;
+            border-radius: 60px;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #7e4518;
+            cursor: pointer;
+            color: #2d1a07;
+            margin-top: 10px;
+            display: inline-block;
+            width: auto;
+        }
+
+        /* 信封弹窗 + 信纸慢慢升起的动画 */
+        .envelope-modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(6px);
+        }
+        .envelope-card {
+            width: 320px;
+            max-width: 90vw;
+            background: #fef3dd;
+            border-radius: 32px;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.4);
+            animation: fadeSlide 0.2s ease;
+        }
+        .envelope-seal {
+            background: #e0bc86;
+            padding: 20px;
+            position: relative;
+        }
+        .wax-seal {
+            width: 65px;
+            height: 65px;
+            background: #a0341e;
+            border-radius: 50%;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 5px #f5d48a, 0 5px 12px rgba(0,0,0,0.3);
+            font-size: 36px;
+        }
+        .letter-container {
+            background: #fff7e8;
+            padding: 0;
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height 1.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        .letter-container.open {
+            max-height: 500px;  /* 足够容纳长文本 */
+        }
+        .letter-content {
+            padding: 24px 22px;
+            font-family: 'Courier New', 'Segoe UI', '华文楷书', 'KaiTi', monospace;
+            font-size: 15px;
+            line-height: 1.55;
+            color: #4a2c1a;
+            background: #fffaf0;
+            text-align: left;
+            white-space: pre-wrap;
+            word-break: break-word;
+            border-top: 2px dashed #e6c99c;
+        }
+        .letter-content p {
+            margin: 0 0 12px 0;
+        }
+        .envelope-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            padding: 16px 20px 24px;
+            background: #fff7e8;
+        }
+        .env-btn {
+            background: #dea569;
+            border: none;
+            padding: 8px 28px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.05s linear;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .env-btn:active { transform: scale(0.96); }
+        .env-btn.open-btn {
+            background: #c3642c;
+            color: white;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @media (max-width: 480px) {
+            .ctrl-btn { width: 52px; height: 52px; font-size: 28px; }
+            .attack-btn { width: 60px; height: 60px; font-size: 32px; }
+            .dpad-section { gap: 16px; padding: 6px 16px; }
+            .letter-content { font-size: 13px; padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-wrapper">
+    <!-- 开始界面 -->
+    <div id="startScreen" class="screen active start-panel">
+        <div class="title">👑 公主与誓约 👑</div>
+        <div class="name-card">
+            <span>✨</span>
+            <input type="text" id="playerNameInput" placeholder="骑士之名" maxlength="12">
+            <span>⚔️</span>
+        </div>
+        <div class="choice-buttons">
+            <button class="mario-btn" id="startQuestBtn">🗡️ 闯关冒险 🗡️</button>
+            <button class="mario-btn" id="randomGiftBtn">🎁 随机礼物 🎁</button>
+        </div>
+        <div class="princess-corner">
+            <canvas id="princessStaticCanvas" width="70" height="70" style="image-rendering: pixelated;"></canvas>
+        </div>
+        <div class="deco-text">⭐ 打败魔物，王子将现身求婚 ⭐</div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="gameScreen" class="screen">
+        <div class="canvas-area">
+            <canvas id="castleCanvas" width="360" height="540"></canvas>
+            <div class="info-area" id="gameStatusInfo">❤️ 3  🗡️ 0</div>
+        </div>
+        <div class="external-buttons">
+            <div class="dpad-section">
+                <div class="ctrl-btn" id="moveLeftBtn">◀</div>
+                <div class="ctrl-btn" id="moveRightBtn">▶</div>
+                <div class="ctrl-btn" id="jumpBtn">▲</div>
+            </div>
+            <div class="attack-btn" id="attackBtn">⚔️</div>
+        </div>
+        <div style="text-align: center; margin-top: 10px;">
+            <button id="restartGameBtn" class="restart-btn" style="display: none;">🔄 重来复活 🔄</button>
+        </div>
+        <button class="back-btn-outer" id="backToMenuBtnOuter">🏠 返回</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        let currentPlayerName = "勇者";
+        let gameRunning = true;
+        let gameOverFlag = false, gameWinFlag = false;
+        let princeArrived = false;
+        let princeStep = 0;
+        
+        // 公主属性
+        let princess = {
+            x: 55, y: 490, width: 28, height: 28,
+            vx: 0, vy: 0,
+            onGround: true,
+            hp: 3,
+            invincible: 0,
+            attacking: false,
+            attackTimer: 0
+        };
+        let obstacles = [];
+        let meleeSword = null;
+        let scoreEnemies = 0;
+        let gravity = 0.68;
+        let groundY = 510;
+        let castleDoorX = 300, castleDoorWidth = 40;
+        
+        // DOM 元素
+        const startScreen = document.getElementById('startScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const playerNameInput = document.getElementById('playerNameInput');
+        const startQuestBtn = document.getElementById('startQuestBtn');
+        const randomGiftBtn = document.getElementById('randomGiftBtn');
+        const attackBtnElem = document.getElementById('attackBtn');
+        const backToMenuOuter = document.getElementById('backToMenuBtnOuter');
+        const gameStatusInfo = document.getElementById('gameStatusInfo');
+        const restartBtn = document.getElementById('restartGameBtn');
+        const castleCanvas = document.getElementById('castleCanvas');
+        const ctx = castleCanvas.getContext('2d');
+        
+        const princessStaticCanvas = document.getElementById('princessStaticCanvas');
+        const staticCtx = princessStaticCanvas.getContext('2d');
+        function drawStaticPrincess() {
+            staticCtx.clearRect(0,0,70,70);
+            staticCtx.fillStyle="#F9A8D4"; staticCtx.fillRect(22,26,26,28);
+            staticCtx.fillStyle="#FFE0BD"; staticCtx.fillRect(28,32,15,15);
+            staticCtx.fillStyle="#2F1B0C"; staticCtx.fillRect(31,37,3,3); staticCtx.fillRect(39,37,3,3);
+            staticCtx.fillStyle="#F7D44A"; staticCtx.fillRect(28,20,14,7);
+            staticCtx.fillStyle="#DD2E44"; staticCtx.fillRect(33,22,4,4);
+            staticCtx.fillStyle="#F9A8D4"; staticCtx.fillRect(16,40,6,7); staticCtx.fillRect(49,40,6,7);
+        }
+        drawStaticPrincess();
+        
+        // 特殊信件礼物（带火漆印章，打开后信纸慢慢升起）
+        function showLoveLetterGift() {
+            const modal = document.createElement('div');
+            modal.className = 'envelope-modal';
+            modal.innerHTML = `
+                <div class="envelope-card">
+                    <div class="envelope-seal">
+                        <div class="wax-seal">💌🔥</div>
+                    </div>
+                    <div class="letter-container" id="letterContainer">
+                        <div class="letter-content" id="letterContent">
+                            <p>✨ 致最最最最爱的你 ✨</p>
+                            <p>宝宝，我是哥哥o_O，我知道自己有很多不足的地方，有些幼稚，没有其他人那么成熟可靠。我不知道怎么去改变，因为我的性格已经定型了，我也不想让宝宝不喜欢…如果有一天宝宝不再喜欢哥哥，觉得哥哥无聊或者腻了，可不可以跟哥哥说，哥哥只有你了(ρ_・).。</p>
+                            <p>我嘴巴笨，有很多时候不能很好的安慰宝宝。你很棒，没有任何人可以否定你，所以不要内耗不要焦虑，有什么事情哥哥在，可以替你扛着。所以不要把哥哥丢掉。</p>
+                            <p style="margin-top:14px;">—— 永远爱你的哥哥 ❤️</p>
+                        </div>
+                    </div>
+                    <div class="envelope-buttons">
+                        <button class="env-btn open-btn" id="openLetterBtn">📜 打开信纸 📜</button>
+                        <button class="env-btn" id="ignoreLetterBtn">🔒 合上信封</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            
+            const letterContainer = modal.querySelector('#letterContainer');
+            const openBtn = modal.querySelector('#openLetterBtn');
+            const ignoreBtn = modal.querySelector('#ignoreLetterBtn');
+            
+            openBtn.onclick = () => {
+                // 让信纸慢慢升起
+                letterContainer.classList.add('open');
+                openBtn.disabled = true;
+                openBtn.style.opacity = '0.6';
+                // 可选: 更改按钮文字
+                openBtn.innerText = '✨ 信已展开 ✨';
+                // 5秒后自动淡出效果保留，但不自动关闭，由用户决定合上
+            };
+            ignoreBtn.onclick = () => {
+                modal.remove();
+                showToast("📭 你轻轻合上了信封，信纸收起...");
+            };
+        }
+        
+        function showNormalGift(giftName) {
+            showToast(`🎁 ${currentPlayerName} 获得\n${giftName}`);
+        }
+        
+        function showToast(msg) {
+            const div = document.createElement('div');
+            div.style.position='fixed'; div.style.top='45%'; div.style.left='50%'; div.style.transform='translate(-50%,-50%)';
+            div.style.background='#fff3cf'; div.style.border='5px solid #ffbc6e'; div.style.borderRadius='48px';
+            div.style.padding='20px'; div.style.fontSize='18px'; div.style.fontWeight='bold'; div.style.zIndex='1000';
+            div.style.textAlign='center'; div.style.boxShadow='0 0 0 1000px rgba(0,0,0,0.6)';
+            div.innerText = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 1800);
+        }
+        
+        // 随机礼物：高概率触发感人信封（增加出现几率让玩家感受到温情）
+        function randomGiftMain() {
+            let name = playerNameInput.value.trim();
+            if(name) currentPlayerName = name; else currentPlayerName = "旅人";
+            // 为了确保信件的温暖体验，每次随机礼物有65%几率出现那个专属信封
+            const isSpecialLetter = Math.random() < 0.65;
+            if(isSpecialLetter) {
+                showLoveLetterGift();
+            } else {
+                const gifts = ["✨ 星光碎片 ✨","🍄 黄金蘑菇 🍄","👑 公主发饰 👑","💎 蓝宝石 💎","🎀 彩虹缎带 🎀","🍪 魔法曲奇 🍪","🌸 花瓣护符 🌸"];
+                const gift = gifts[Math.floor(Math.random() * gifts.length)];
+                showNormalGift(gift);
+            }
+        }
+        
+        // 关卡初始化 (只有怪物 + 装饰，无火球)
+        function initLevel() {
+            princess = {
+                x: 55, y: 490, width: 28, height: 28,
+                vx: 0, vy: 0, onGround: true,
+                hp: 3, invincible: 0, attacking: false, attackTimer: 0
+            };
+            obstacles = [];
+            meleeSword = null;
+            scoreEnemies = 0;
+            gameOverFlag = false;
+            gameWinFlag = false;
+            princeArrived = false;
+            princeStep = 0;
+            gameRunning = true;
+            restartBtn.style.display = 'none';
+            // 怪物移动速度非常慢
+            obstacles.push({ x: 90, y: 495, w: 26, h: 26, type: 'slime', hp: 2, active: true, color: "#9FD27E", speed: 0.4 });
+            obstacles.push({ x: 150, y: 488, w: 28, h: 28, type: 'imp', hp: 1, active: true, color: "#E6906E", speed: 0.5 });
+            obstacles.push({ x: 220, y: 492, w: 30, h: 30, type: 'golem', hp: 2, active: true, color: "#B89A7A", speed: 0.35 });
+            obstacles.push({ x: 270, y: 496, w: 26, h: 26, type: 'slime', hp: 2, active: true, color: "#9FD27E", speed: 0.45 });
+            // 装饰柱子
+            obstacles.push({ x: 12, y: 502, w: 16, h: 35, type: 'pillar', hp: 999, active: true, color: "#D9B48B" });
+            obstacles.push({ x: 332, y: 502, w: 16, h: 35, type: 'pillar', hp: 999, active: true, color: "#D9B48B" });
+        }
+        
+        function applySwordHit(sx, sy, sw, sh) {
+            for(let ob of obstacles) {
+                if(!ob.active || ob.type === 'pillar') continue;
+                if(sx < ob.x+ob.w && sx+sw > ob.x && sy < ob.y+ob.h && sy+sh > ob.y) {
+                    ob.hp -= 1;
+                    if(ob.hp <= 0) { ob.active = false; scoreEnemies++; }
+                    break;
+                }
+            }
+        }
+        
+        function attackAction() {
+            if(!gameRunning || gameOverFlag || gameWinFlag) return;
+            if(princess.attacking) return;
+            princess.attacking = true;
+            princess.attackTimer = 6;
+            let swordX = princess.x + princess.width - 6;
+            let swordY = princess.y + 6;
+            meleeSword = { x: swordX, y: swordY, w: 26, h: 18, active: true };
+            applySwordHit(swordX, swordY, 26, 18);
+        }
+        
+        let leftPressed = false, rightPressed = false;
+        let jumpRequest = false;
+        
+        function updateMovement() {
+            if(!gameRunning || gameOverFlag || gameWinFlag) return;
+            let move = 0;
+            if(leftPressed) move = -1;
+            if(rightPressed) move = 1;
+            princess.vx = move * 3.0;
+            princess.x += princess.vx;
+            princess.x = Math.min(326, Math.max(22, princess.x));
+            princess.vy += gravity;
+            princess.y += princess.vy;
+            if(princess.y + princess.height >= groundY) {
+                princess.y = groundY - princess.height;
+                princess.vy = 0;
+                princess.onGround = true;
+                if(jumpRequest) { princess.vy = -9.0; princess.onGround = false; jumpRequest = false; }
+            } else { princess.onGround = false; }
+            if(jumpRequest && princess.onGround) { princess.vy = -9.0; princess.onGround = false; jumpRequest = false; }
+            princess.y = Math.min(groundY - princess.height, Math.max(35, princess.y));
+        }
+        
+        function updateGame() {
+            if(!gameRunning) return;
+            if(gameOverFlag || gameWinFlag) return;
+            if(princess.invincible > 0) princess.invincible--;
+            if(princess.attacking) {
+                princess.attackTimer--;
+                if(princess.attackTimer <= 0) { princess.attacking = false; meleeSword = null; }
+                else if(meleeSword && meleeSword.active) meleeSword.active = false;
+            }
+            // 怪物移动极慢
+            for(let ob of obstacles) {
+                if(!ob.active || ob.type==='pillar') continue;
+                let spd = ob.speed || 0.45;
+                let dx = 0, dy = 0;
+                if(ob.type==='slime'){ dx = (princess.x > ob.x ? spd : -spd); dy = (princess.y > ob.y ? spd*0.5 : -spd*0.5); }
+                if(ob.type==='imp'){ dx = (princess.x > ob.x ? spd+0.05 : -spd-0.05); dy = (princess.y > ob.y ? spd*0.6 : -spd*0.6); }
+                if(ob.type==='golem'){ dx = (princess.x > ob.x ? spd-0.05 : -spd+0.05); dy = (princess.y > ob.y ? spd*0.4 : -spd*0.4); }
+                ob.x += dx;
+                ob.y += dy;
+                ob.x = Math.min(340, Math.max(22, ob.x));
+                ob.y = Math.min(505, Math.max(450, ob.y));
+                if(princess.invincible<=0 && !gameOverFlag &&
+                    ob.x<princess.x+princess.width && ob.x+ob.w>princess.x &&
+                    ob.y<princess.y+princess.height && ob.y+ob.h>princess.y) {
+                    princess.hp--; princess.invincible=20;
+                    if(princess.hp<=0) gameOver();
+                }
+            }
+            let aliveEnemies = obstacles.filter(ob=>ob.active && ob.type!=='pillar');
+            let atDoor = (princess.x + princess.width/2) > castleDoorX && princess.x < castleDoorX+castleDoorWidth;
+            if(aliveEnemies.length===0 && !gameWinFlag && !gameOverFlag && atDoor) {
+                gameWinFlag = true;
+                gameRunning = false;
+                princeArrived = true;
+                princeStep = 0;
+            }
+            gameStatusInfo.innerHTML = `❤️ ${princess.hp}  ⚔️ ${scoreEnemies}`;
+            if(gameWinFlag) gameStatusInfo.innerHTML = `💍 王子驾到！求婚啦 💍`;
+            if(gameOverFlag) gameStatusInfo.innerHTML = `💀 战败 · 重来 💀`;
+        }
+        
+        function gameOver() {
+            gameOverFlag = true;
+            gameRunning = false;
+            restartBtn.style.display = 'inline-block';
+        }
+        
+        function restartGame() {
+            initLevel();
+            gameRunning = true;
+            gameOverFlag = false;
+            gameWinFlag = false;
+            princeArrived = false;
+            princeStep = 0;
+            restartBtn.style.display = 'none';
+            leftPressed=false; rightPressed=false; jumpRequest=false;
+        }
+        
+        // 绘画明亮白色城堡
+        function drawScene() {
+            ctx.clearRect(0,0,360,540);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0,0,360,540);
+            ctx.fillStyle = "#F5F2E5";
+            ctx.fillRect(0,0,360,240);
+            // 城堡
+            ctx.fillStyle = "#EBD8B0";
+            ctx.fillRect(280,120,68,200);
+            ctx.fillStyle = "#F5E2BE";
+            ctx.fillRect(288,70,50,68);
+            ctx.fillStyle = "#CB9F6E";
+            ctx.fillRect(298,42,30,38);
+            ctx.fillStyle = "#FFD966";
+            ctx.fillRect(303,30,20,18);
+            ctx.fillStyle = "#B5834A";
+            ctx.fillRect(305,260,30,48);
+            ctx.fillStyle = "#EFD49E";
+            ctx.fillRect(310,265,20,40);
+            // 怪物
+            for(let ob of obstacles){
+                if(!ob.active) continue;
+                ctx.fillStyle=ob.color; ctx.fillRect(ob.x,ob.y,ob.w,ob.h);
+                if(ob.type==='slime'){ ctx.fillStyle="#52993E"; ctx.fillRect(ob.x+6,ob.y+8,5,6); ctx.fillRect(ob.x+15,ob.y+8,5,6); }
+                if(ob.type==='imp'){ ctx.fillStyle="#8C3E24"; ctx.fillRect(ob.x+9,ob.y-4,9,7); }
+                if(ob.type==='golem'){ ctx.fillStyle="#5C3E1F"; ctx.fillRect(ob.x+7,ob.y+7,6,10); ctx.fillRect(ob.x+16,ob.y+7,6,10);}
+                if(ob.type==='pillar'){ ctx.fillStyle="#B68B55"; ctx.fillRect(ob.x+5,ob.y,8,ob.h);}
+            }
+            // 公主
+            ctx.fillStyle="#F9A8D4"; ctx.fillRect(princess.x,princess.y,28,28);
+            ctx.fillStyle="#FFE0BD"; ctx.fillRect(princess.x+6,princess.y+6,16,16);
+            ctx.fillStyle="#2F1B0C"; ctx.fillRect(princess.x+10,princess.y+10,3,3); ctx.fillRect(princess.x+18,princess.y+10,3,3);
+            ctx.fillStyle="#F7D44A"; ctx.fillRect(princess.x+6,princess.y-3,16,7);
+            ctx.fillStyle="#DD2E44"; ctx.fillRect(princess.x+12,princess.y-1,4,5);
+            ctx.fillStyle="#F9A8D4"; ctx.fillRect(princess.x-5,princess.y+14,6,8); ctx.fillRect(princess.x+27,princess.y+14,6,8);
+            if(princess.attacking && meleeSword){
+                ctx.fillStyle="#FFECB3"; ctx.fillRect(meleeSword.x,meleeSword.y,meleeSword.w,meleeSword.h);
+                ctx.fillStyle="#F5BC7A"; ctx.fillRect(meleeSword.x+8,meleeSword.y+4,8,10);
+            }
+            // 王子求婚动画
+            if(gameWinFlag && princeArrived) {
+                princeStep = Math.min(1, princeStep+0.025);
+                let princeX = 280 + princeStep * 68;
+                princeX = Math.min(328, princeX);
+                ctx.fillStyle = "#3A6EA5"; ctx.fillRect(princeX, 480, 18, 28);
+                ctx.fillStyle = "#FFE0BD"; ctx.fillRect(princeX+4, 468, 10, 12);
+                ctx.fillStyle = "#F7D44A"; ctx.fillRect(princeX+5, 460, 8, 8);
+                ctx.fillStyle = "#FFF"; ctx.fillRect(princeX+6, 472, 2, 3); ctx.fillRect(princeX+12, 472, 2, 3);
+                ctx.fillStyle = "#C73E1A"; ctx.fillRect(princeX-4, 476, 6, 18);
+                if(princeStep > 0.65) {
+                    ctx.font = "bold 15px monospace";
+                    ctx.fillStyle = "#D45A1A";
+                    ctx.fillText("💍 嫁给我吧 💍", princess.x-16, princess.y-12);
+                    ctx.fillStyle = "#FFB347";
+                    ctx.fillRect(princeX+6, 498, 8, 12);
+                }
+            }
+            if(gameOverFlag && !gameWinFlag){
+                ctx.font="bold 20px monospace"; ctx.fillStyle="#B33A22"; ctx.fillText("GAME OVER", 110, 250);
+            }
+        }
+        
+        function gameLoop() {
+            if(gameScreen.classList.contains('active') && !gameWinFlag && !gameOverFlag){
+                updateMovement();
+                updateGame();
+                drawScene();
+            } else if(gameScreen.classList.contains('active')) {
+                drawScene();
+            }
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // 绑定按键
+        const leftBtn = document.getElementById('moveLeftBtn');
+        const rightBtn = document.getElementById('moveRightBtn');
+        const jumpBtn = document.getElementById('jumpBtn');
+        function attachButton(el, down, up) {
+            el.addEventListener('mousedown', down);
+            el.addEventListener('mouseup', up);
+            el.addEventListener('touchstart', (e)=>{ e.preventDefault(); down(); });
+            el.addEventListener('touchend', (e)=>{ e.preventDefault(); up(); });
+        }
+        attachButton(leftBtn, ()=>{ leftPressed=true; }, ()=>{ leftPressed=false; });
+        attachButton(rightBtn, ()=>{ rightPressed=true; }, ()=>{ rightPressed=false; });
+        attachButton(jumpBtn, ()=>{ jumpRequest=true; }, ()=>{ jumpRequest=false; });
+        
+        startQuestBtn.onclick = ()=>{
+            let name = playerNameInput.value.trim();
+            if(name) currentPlayerName = name; else currentPlayerName = "骑士";
+            initLevel();
+            startScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            gameRunning=true; gameOverFlag=false; gameWinFlag=false; princeArrived=false; princeStep=0;
+            restartBtn.style.display='none';
+        };
+        randomGiftBtn.onclick = randomGiftMain;
+        attackBtnElem.onclick = attackAction;
+        backToMenuOuter.onclick = ()=>{ startScreen.classList.add('active'); gameScreen.classList.remove('active'); };
+        restartBtn.onclick = ()=>{ restartGame(); };
+        
+        requestAnimationFrame(gameLoop);
+    })();
+</script>
+</body>
+</html>
